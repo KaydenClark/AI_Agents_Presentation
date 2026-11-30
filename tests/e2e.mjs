@@ -346,11 +346,18 @@ async function run() {
   await page.waitForTimeout(400);
   check("Warehouse shows top-down facility map",
     (await page.getByLabel(/Top-down swarm facility/i).count()) > 0 &&
-    (await page.getByText(/Boss office/i).count()) > 0 &&
+    (await page.getByText(/Director office/i).count()) > 0 &&
     (await page.getByText(/Report paths/i).count()) > 0);
   check("Warehouse uses fixed Clean the house instruction",
-    (await page.getByText(/Fixed human instruction/i).count()) > 0 &&
+    (await page.getByText(/Your instruction as Executive/i).count()) > 0 &&
     (await page.getByText(/^Clean the house$/i).count()) > 0);
+  const handoffText = (role) => page.locator(`[data-handoff="${role}"]`).innerText();
+  check("Warehouse: exhibits all four roles in delegation order",
+    (await page.locator("[data-handoff]").evaluateAll((nodes) => nodes.map((n) => n.dataset.handoff))).join(",") ===
+      "Executive,Director,Dispatcher,Implementor");
+  check("Warehouse: the human owns the start and acceptance is unavailable",
+    await handoffText("Executive") === "Set the goal" &&
+    await page.getByRole("button", { name: "Accept as Executive" }).count() === 0);
   check("Warehouse: Presenter Mode is on by default",
     await page.getByLabel(/Presenter mode/i).isChecked().catch(() => false));
   check("Warehouse: Presenter cue starts with the first live-demo step",
@@ -362,20 +369,20 @@ async function run() {
   const decisionStart = Date.now();
   let bossDecision = false;
   while (Date.now() - decisionStart < 20000) {
-    if ((await page.getByText(/Boss decision: why each Manager got this work/i).count()) > 0) {
+    if ((await page.getByText(/Director decision: why each Dispatcher got this work/i).count()) > 0) {
       bossDecision = true; break;
     }
     await sleep(300);
   }
-  check("Warehouse: Boss decision panel appears", bossDecision);
-  check("Warehouse: Presenter cue explains the Boss decision step",
-    (await page.getByText(/Boss chose Managers\. Open decision is ready to read\./i).count()) > 0);
-  check("Warehouse: Boss decision is expanded in Presenter Mode",
+  check("Warehouse: Director decision panel appears", bossDecision);
+  check("Warehouse: Presenter cue explains the Director decision step",
+    (await page.getByText(/Director assigned the rooms\. Open the decision to see why\./i).count()) > 0);
+  check("Warehouse: Director decision is expanded in Presenter Mode",
     (await page.getByText(/Priority \d: /i).count()) >= 3,
     `${await page.getByText(/Priority \d: /i).count()} visible priorities`);
-  check("Warehouse: Managers produce per-agent plans",
-    (await page.getByText(/Manager (AI|fallback)/).count()) === 3,
-    `${await page.getByText(/Manager (AI|fallback)/).count()} manager badges`);
+  check("Warehouse: Dispatchers produce per-implementor plans",
+    (await page.getByText(/Dispatcher (AI|fallback)/).count()) === 3,
+    `${await page.getByText(/Dispatcher (AI|fallback)/).count()} manager badges`);
   const workingStart = Date.now();
   while (Date.now() - workingStart < 12000) {
     if ((await page.getByText(/^Working$/).count()) > 0) break;
@@ -389,7 +396,7 @@ async function run() {
   // retry the click like a presenter would if a drop does not register.
   const dispatchStart = Date.now();
   while (Date.now() - dispatchStart < 15000) {
-    if ((await page.getByText(/Boss dispatched a plan/i).count()) > 0) break;
+    if ((await page.getByText(/Director assigned a plan/i).count()) > 0) break;
     await sleep(250);
   }
   await page.getByRole("button", { name: /Plate/i }).click();
@@ -491,6 +498,16 @@ async function run() {
   check("Warehouse: produces a final report", finalReport && finishActionAvailable);
   check("Warehouse: Presenter cue explains the final report",
     (await page.getByText(/Read the report: completed work, added work, human help\./i).count()) > 0);
+  check("Warehouse: the Director presents, but the Executive has not accepted",
+    await handoffText("Director") === "Presented the house report" &&
+    await handoffText("Executive") === "Review the result" &&
+    await handoffText("Dispatcher") === "3 of 3 room reports submitted");
+  const report = page.getByText(/^Director report:/i).or(page.locator("pre")).first();
+  const beforeAccept = await report.textContent();
+  await page.getByRole("button", { name: "Accept as Executive" }).click();
+  check("Warehouse: Executive acceptance is explicit and leaves the report intact",
+    await handoffText("Executive") === "Result accepted by you" &&
+    await report.textContent() === beforeAccept);
   check("Warehouse: final report includes player-added work",
     (await page.getByText(/player-added item/i).count()) > 0);
   check("Warehouse: all 3 manager rooms report complete",
@@ -511,8 +528,16 @@ async function run() {
     humanBanner = (await page.getByText(/Needs human input/i).count()) > 0;
     check("Warehouse: Presenter cue explains the human exit point",
       (await page.getByText(/This is the human exit point\./i).count()) > 0);
+    check("Warehouse: a jam calls for an Executive decision",
+      await handoffText("Executive") === "Decision needed from you" &&
+      await handoffText("Director") === "Escalated to the Executive" &&
+      await handoffText("Dispatcher") === "Escalated a blocked room");
     const resolve = page.getByRole("button", { name: /Resolve/i });
-    if ((await resolve.count()) > 0) await resolve.click().catch(() => {});
+    if ((await resolve.count()) > 0) {
+      await resolve.click();
+      check("Warehouse: the Executive’s decision returns the room to work",
+        await handoffText("Executive") === "Goal authorized");
+    }
   }
   check("Warehouse: Jam button surfaces a 'Needs human input' exit point", humanBanner);
 

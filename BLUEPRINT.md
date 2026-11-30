@@ -79,7 +79,7 @@ Rules that span multiple capabilities:
 | `/tool-use` | Tools enable one external action per submit. | `components/RoomScene.tsx` |
 | `/agent` | One goal drives a self-terminating loop. | `components/RoomScene.tsx` |
 | `/team` | One Manager splits work across two Agents. | `components/SmallTeamScene.tsx` |
-| `/swarm` | Boss, Managers, and Agents execute and adapt. | `components/WarehouseScene.tsx` |
+| `/swarm` | Executive sets intent and accepts; Director scopes and reviews room reports; Dispatchers assign and check; Implementors execute. | `components/WarehouseScene.tsx` |
 
 ## Non-Goals
 
@@ -106,7 +106,7 @@ remain only in the owning stable specs below.
 | [S-002 - v2.1 Beta Readiness](specs/S-002-v2-1-beta-readiness/SPEC.md) | Keep the six-mode beta reliable and hand off remaining presentation, live-AI, and dependency work safely. | complete |
 | [S-003 - Workbench v2.3 Re-adoption](specs/S-003-workbench-v2-3-re-adoption/SPEC.md) | Re-run v2.3 adoption from a fresh verified upstream source and close the audit gaps without changing the app. | complete |
 | [S-004 - Next Dependency Remediation](specs/S-004-next-dependency-remediation/SPEC.md) | Upgrade the Next.js dependency line in isolation after confirming the supported security target and full regression scope. | planned |
-| [S-005 - Presentation Show Readiness](specs/S-005-presentation-show-readiness/SPEC.md) | Make the six-mode presentation and Swarm House presenter-ready by fixing runtime collision breaks, smoothing the rehearsal flow, and turning game mechanics into clear teaching interactions. | active |
+| [S-005 - Presentation Show Readiness](specs/S-005-presentation-show-readiness/SPEC.md) | Make the six-mode presentation and Swarm House presenter-ready by fixing runtime collision breaks, smoothing the rehearsal flow, and turning game mechanics into clear teaching interactions. | needs-review |
 | [S-006 - Six-Mode Teaching Ladder](specs/S-006-six-mode-teaching-ladder/SPEC.md) | Preserve the complete manual-to-swarm teaching ladder as one playable, progressively more autonomous experience. | complete |
 | [S-007 - Resilient Planning And Honest Fallback](specs/S-007-resilient-planning-and-fallback/SPEC.md) | Keep bounded AI planning, deterministic execution, honest fallback, provenance, and browser-local privacy as one reliable demo capability. | complete |
 | [S-008 - Publication And Release Proof](specs/S-008-publication-and-release-proof/SPEC.md) | Publish only an approved show-ready commit and preserve reproducible preview, route, visual, privacy, version, and production proof. | planned |

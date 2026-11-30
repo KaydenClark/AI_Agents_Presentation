@@ -5,14 +5,14 @@
 > folders.
 
 **Spec ID:** S-005
-**Status:** active
+**Status:** needs-review
 **Priority:** 0
-**Owner:** Kayden (product); Engineer unassigned
-**Updated:** 2026-07-17
+**Owner:** Vespar
+**Updated:** 2026-11-30
 **Catalog description:** Make the six-mode presentation and Swarm House presenter-ready by fixing runtime collision breaks, smoothing the rehearsal flow, and turning game mechanics into clear teaching interactions.
 **Blockers:** none
-**Latest event:** TK-003 activated after its TK-002 dependency closed.
-**Next gate:** Claim TK-003.
+**Latest event:** TK-005 closed with proof.
+**Next gate:** Owner review of the tested Swarm delivery candidate; production release remains separate.
 
 ## Problem Statement
 
@@ -55,13 +55,30 @@ this product.
   implementation checkpoint. The public run-of-show resets only at the safe
   checkpoint and reloads `/swarm` after an immutable final report.
 
+## Swarm Orchestration Amendment · November 30, 2026
+
+Kayden requested that the Swarm tab teach the Executive → Director → Dispatcher
+→ Implementor workflow using the existing house metaphor. The player owns the
+goal and acceptance; the Director scopes the house and reviews room reports;
+a room Dispatcher assigns and verifies work; Implementors move items and report
+back. Managing and doing the work are separate. A blocked room escalates to the
+Executive; resolving it is not acceptance. An assembled report is presented
+before the Executive can accept it. Visible handoff status follows the actual
+run, including newly added work. Preserve the other five modes, house geometry,
+presenter controls and the existing fallback-backed planning budget
+(one Director plan plus up to three Dispatcher plans across two API routes).
+The physical demo uses existing room actors. It does not expose or run GPT_OS.
+
+This replaces the older three-tier teaching vocabulary for Swarm only. The
+remaining S-005 rehearsal, owner acceptance and publication gates still apply.
+
 ## Desired Behavior
 
 - Actors never visibly cross a solid wall; every runtime route uses authored
   doors and openings in Team and Swarm House.
 - A presenter can start, follow, interrupt, reset, and finish a swarm rehearsal
   without guessing which control or phase comes next.
-- Boss allocation, Manager delegation, Agent work, live work, escalation, and
+- Director allocation, Dispatcher delegation, Implementor work, live work, escalation, and
   final reporting remain readable at laptop and projector sizes.
 - Game mechanics remain only where they strengthen the manual → chat → tools →
   agent → team → swarm explanation.
@@ -75,7 +92,7 @@ this product.
 1. As a presenter, I want every worker to obey walls and doors so the audience trusts what it sees.
 2. As a presenter, I want one obvious way to start and reset a swarm rehearsal so setup does not interrupt the talk.
 3. As a presenter, I want the current teaching phase to be obvious so I know what to explain next.
-4. As an audience member, I want to distinguish Boss, Manager, and Agent responsibilities at a glance so delegation is understandable.
+4. As an audience member, I want to distinguish Executive, Director, Dispatcher, and Implementor responsibilities at a glance so delegation is understandable.
 5. As an audience member, I want to see work move from request to assignment to completion so the swarm is more than animated decoration.
 6. As a presenter, I want live work to be easy to add at the right moment so adaptation can be demonstrated reliably.
 7. As an audience member, I want important status and decisions to dominate over debug detail so I can follow the story from a distance.
@@ -123,9 +140,9 @@ Tickets are temporary tracer bullets within this stable capability record.
 |---|---|---|---|---|
 | TK-001 | In 30–45 minutes, reproduce one runtime wall-crossing leg and route every Team/Swarm runtime movement request through collision-safe authored openings | done | none | Red: runtime-leg regression failed before __smallTeamRuntimePathingForTest existed. Green: targeted pathing 3/3; full lint, unit 10/10, and production build passed. Fallback E2E rehearsal passed 3/3 on localhost:3100 with OPENAI_API_KEY blank; Manager and Boss API checks reported source=fallback in each run. |
 | TK-002 | In 30–45 minutes, add a Presenter Mode live-work checkpoint that keeps live work and Reset available until the presenter explicitly finishes the rehearsal | done | none | Audited exact head 0e491fca06b3c7b085207cdb550b8708b8044b0a: focused and post-build fallback E2E passed 69/69 with zero console/page errors; npm run lint passed; npm run test:unit passed 10/10; npm run build passed; spec doctor passed. |
-| TK-003 | Make Boss → Manager → Agent delegation, work state, escalation, and final reporting readable at presenter distance | ready | none | pending |
-| TK-004 | Remove or reshape game interactions that do not strengthen the six-mode teaching story; complete the laptop/projector usability pass | blocked | TK-003 | pending |
-| TK-005 | Rehearse the complete fallback jam path from a fresh run through human escalation, resolution, live-work checkpoint, explicit finish, and final report at laptop and projector sizes | blocked | TK-002, TK-003, TK-004 | pending |
+| TK-003 | Make Executive → Director → Dispatcher → Implementor ownership, work state, escalation, and final reporting readable at presenter distance | done | none | 13 unit tests; lint and production build passed; all-six-mode browser E2E and three-viewport route walkthrough passed. Full fallback jam-to-acceptance rehearsal passed at 1366×768 and 1920×1080; 390×844 initial role layout passed without overflow. Captured laptop role and report views and phone role view outside Git. |
+| TK-004 | Remove or reshape game interactions that do not strengthen the six-mode teaching story; complete the laptop/projector usability pass | done | TK-003 | All 77 full browser checks and 132 route/viewport walkthrough checks passed. Keyboard primary interaction passed for each of six modes at 1366×768 and 1920×1080. Swarm has a keyboard drop path in addition to the retained pointer path. Laptop role and final-report screenshots reviewed. |
+| TK-005 | Rehearse the complete fallback jam path from a fresh run through human escalation, resolution, live-work checkpoint, explicit finish, and final report at laptop and projector sizes | done | TK-002, TK-003, TK-004 | Final working source production build passed. Fresh fallback rehearsals passed at 1366×768 and 1920×1080: Jam escalated to the Executive, Resolve resumed the room, keyboard added and completed live work, the Director presented all three room reports, and explicit Executive acceptance left the report intact. 390×844 initial layout passed without overflow. No browser errors. |
 
 ### TK-001 Ready Contract (30–45 minutes)
 
@@ -222,9 +239,21 @@ and docs proof to this spec, then render the Taskboard.
 
 | Ticket | Done criteria | Required proof |
 |---|---|---|
-| S-005/TK-003 | At 1366x768 and 1920x1080, Presenter Mode keeps the current phase, next action, Boss → Manager → Agent responsibility, work state, human exit, and final report visible without operational logs competing with them. Stable accessible names/selectors remain intact. | Before/after viewport artifact or DOM-bounds capture, targeted browser assertions for the hierarchy, full lint/unit/build, and warm fallback E2E. |
+| S-005/TK-003 | At 1366x768 and 1920x1080, Presenter Mode keeps the current phase, next action, Executive → Director → Dispatcher → Implementor responsibility, work state, human exit, and final report visible without operational logs competing with them. Stable accessible names/selectors remain intact. | Before/after viewport artifact or DOM-bounds capture, targeted browser assertions for the hierarchy, full lint/unit/build, and warm fallback E2E. |
 | S-005/TK-004 | Inventory every retained interaction against one ladder lesson; remove or subordinate any interaction without a teaching role; complete all-six-mode laptop/projector visual and keyboard checks without changing the bounded AI architecture. | Checked interaction-to-lesson matrix in this spec, six-mode visual results, keyboard pass, zero console/page errors, and a sub-minute rehearsal artifact or preview URL. |
-| S-005/TK-005 | From a fresh fallback page, enable Jam controls, trigger one zone, prove Agent → Manager → Boss → human escalation, resolve it, return to the safe checkpoint, add repeatable live work, finish explicitly, and verify the final report accounts for added work and human help at both target sizes. | Green fresh-run browser regression, laptop/projector rehearsal result, provenance badge, final-report text, zero console/page errors, and full Runbook verification. |
+| S-005/TK-005 | From a fresh fallback page, enable Jam controls, trigger one zone, prove Implementor → Dispatcher → Director → Executive escalation, resolve it, return to the safe checkpoint, add repeatable live work, finish explicitly, and verify the final report accounts for added work and human help at both target sizes. | Green fresh-run browser regression, laptop/projector rehearsal result, provenance badge, final-report text, zero console/page errors, and full Runbook verification. |
+
+## Presenter interaction-to-lesson map
+
+| Mode | What the visitor does | What it demonstrates |
+| --- | --- | --- |
+| Manual | Select or drag an item, choose a destination, correct misplacements, or reset. | The person directs each action and sees the result. |
+| Chat | Type and submit the instruction; read the answer while the room stays unchanged. | Text output is not a tool action. |
+| Tool Use | Submit repeatedly, watch one item move per submission, or reset. | A bounded tool action changes state but does not decide when to continue. |
+| Single Agent | Submit once, follow the progress, and reset after completion. | One loop decides and performs repeated actions until it reaches its stop condition. |
+| Small Team | Start the run and compare assigned queues and the room report. | One manager can split a bounded objective across two parallel agents. |
+| Swarm House | Authorize the cleanup, follow the Director and room decisions, then inspect the result and accept it. Add items in the map or from its keyboard control; optionally jam an active room and resolve the escalation. | Delegating and judging work are separate from doing it; work can arrive mid-run; an unresolved decision goes back to the Executive. |
+| Rehearsal controls | Presenter Mode, safe checkpoint Reset/Finish, optional Jam controls, expandable logs, and Low Power. | Repeat the teaching sequence without burying the result in detail; Low Power is accessibility/performance support, not an orchestration capability. |
 
 ## Acceptance Criteria
 
@@ -234,9 +263,9 @@ and docs proof to this spec, then render the Taskboard.
       escalation, reset, and complete the Swarm House using visible controls.
 - [ ] Presenter Mode communicates the current phase and next teaching beat while
       operational detail remains available without dominating the surface.
-- [ ] The full fallback rehearsal completes at laptop and projector sizes with
+- [x] The full fallback rehearsal completes at laptop and projector sizes with
       no overflow, hidden critical control, console error, or ambiguous finish.
-- [ ] A fresh fallback jam rehearsal reaches the human exit, resolves the jam,
+- [x] A fresh fallback jam rehearsal reaches the human exit, resolves the jam,
       returns to the safe checkpoint, and records the escalation in the final
       report without relying on stale state from a prior completed run.
 - [ ] Every retained interaction has an explicit teaching role in the mode
@@ -286,6 +315,9 @@ node tools/spec-workbench.mjs doctor
 | 2026-07-17 | TK-002 | Engineer replaced the stale post-report Reset step with a fresh `/swarm` page for the independent jam rehearsal, preserving the immutable final report and presenter checkpoint behavior. | Red: `E2E_BASE=http://localhost:3100 npm run test:e2e` exited 2 when Reset remained disabled after the final report at `tests/e2e.mjs:454`. Green: focused and post-build fallback E2E each passed 63/63 with zero console/page errors; lint passed; unit 10/10 passed; production build passed; doctor passed. | Updated the public `/swarm` description in `README.md`; existing `RUNBOOK.md` and `PRESENTATION.md` already describe checkpoint Reset, explicit finish, immutable report, and fresh-page jam rehearsal. `VISUAL_DESIGN.md` checked; no update needed because control styling and hierarchy did not change. | Exact-head audit of the pushed checkpoint, then close TK-002 if no in-scope finding remains. |
 | 2026-07-17 | TK-002 | Engineer resolved the exact-head audit findings by locking Presenter Mode at the checkpoint and extending the browser contract through checkpoint re-entry, functional Reset, a separate completed rehearsal, and the fresh-page jam seam. | Red: fallback E2E passed 68/69; only `Warehouse: Presenter Mode cannot be disabled at the checkpoint` failed. Green: focused and post-build fallback E2E passed 69/69 with zero console/page errors; lint passed; unit 10/10 passed; production build passed; doctor passed. | Updated this spec's Current Verified State and proof to exact-head truth. `README.md`, `RUNBOOK.md`, `PRESENTATION.md`, and `VISUAL_DESIGN.md` checked; no update needed because the public flow, commands, control hierarchy, and styling did not change. | Exact-head re-audit of the pushed checkpoint, then close TK-002 if no in-scope finding remains. |
 | 2026-07-17 | TK-002 | Ticket closed | Audited exact head 0e491fca06b3c7b085207cdb550b8708b8044b0a: focused and post-build fallback E2E passed 69/69 with zero console/page errors; npm run lint passed; npm run test:unit passed 10/10; npm run build passed; spec doctor passed. | Updated S-005 Current Verified State and proof; rendered TASKBOARD. Docs checked; no further update needed - README, RUNBOOK, PRESENTATION, and VISUAL_DESIGN already match the accepted flow and this closeout changes no behavior. | S-005 remains active: TK-003 and TK-004 presentation-polish gates, TK-005 complete fallback jam rehearsal, and publication gates remain. |
+| 2026-11-30 | TK-003 | Ticket closed | 13 unit tests; lint and production build passed; all-six-mode browser E2E and three-viewport route walkthrough passed. Full fallback jam-to-acceptance rehearsal passed at 1366×768 and 1920×1080; 390×844 initial role layout passed without overflow. Captured laptop role and report views and phone role view outside Git. | Updated Swarm roles, presenter script, Runbook QA, Blueprint and Lexicon; kept the original room engine and AI budget. | TK-004 six-mode interaction/keyboard review and owner delivery acceptance remain; the fresh fallback trace for TK-005 passed technically, but its TK-004 dependency remains. No live credentials used and no deployment performed. |
+| 2026-11-30 | TK-004 | Ticket closed | All 77 full browser checks and 132 route/viewport walkthrough checks passed. Keyboard primary interaction passed for each of six modes at 1366×768 and 1920×1080. Swarm has a keyboard drop path in addition to the retained pointer path. Laptop role and final-report screenshots reviewed. | Recorded the six-mode interaction-to-lesson matrix, the keyboard drop action in the Runbook and presenter guide, and preserved the other five modes. | Record the fresh fallback rehearsal on the final candidate and obtain owner delivery acceptance before release. |
+| 2026-11-30 | TK-005 | Ticket closed | Final working source production build passed. Fresh fallback rehearsals passed at 1366×768 and 1920×1080: Jam escalated to the Executive, Resolve resumed the room, keyboard added and completed live work, the Director presented all three room reports, and explicit Executive acceptance left the report intact. 390×844 initial layout passed without overflow. No browser errors. | Added a repeatable focused rehearsal, updated the presenter guide and Runbook, and reviewed laptop/phone evidence outside Git. | Owner presentation acceptance and production release remain; no live-key planning or production deployment was performed. |
 
 ## Completion Result
 

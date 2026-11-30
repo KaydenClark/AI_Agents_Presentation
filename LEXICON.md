@@ -30,7 +30,7 @@ could be ambiguous.
 | Term | Definition | Distinction / aliases to avoid |
 |---|---|---|
 | **Mode ladder** | The six-step progression from manual work through chat, tool use, one agent, a team, and a swarm. | Each mode adds one teaching capability; it is not six unrelated minigames. |
-| **Swarm House** | The presenter-facing warehouse scenario where a Boss delegates to Managers and Agents, accepts live work, and escalates unresolved work. | It is a teaching model of coordinated agents, not a general colony simulator. |
+| **Swarm House** | The house scenario where the human Executive sets intent, the Director reviews room-level work, Dispatchers manage Implementors, and only the Executive accepts the result. | It is a teaching model of coordinated agents, not a general colony simulator. |
 | **Presenter Mode** | The concise audience-facing layer that exposes the next meaningful teaching beat while detailed operational logs remain secondary. | It is not a debug console or an autoplay video. |
 | **Live work** | An item the presenter adds after the swarm has begun, which must be routed and included in the final report. | It is not pre-seeded scenario work. |
 | **Collision integrity** | Every visible actor movement segment respects authored walls, doors, and openings throughout the actual runtime animation. | A static route fixture alone does not prove collision integrity. |

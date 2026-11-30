@@ -24,7 +24,7 @@ Each game mode maps to a real level of AI adoption:
 | Tool Use | One click, one action | AI-assisted tools: drafting, lookups, one-shot automations |
 | Single Agent | One goal, self-finishing loop | Delegating a complete task: "handle this ticket end to end" |
 | Small Team | Manager splits the goal | Orchestrating parallel AI workers on one deliverable |
-| Swarm House | Boss plans, Managers adapt, humans handle jams | Autonomous operations with human-in-the-loop escalation |
+| Swarm House | Executive sets intent, Director scopes, Dispatchers coordinate, Implementors act | Autonomous operations with human-in-the-loop escalation |
 
 Three durable takeaways to land:
 
@@ -37,7 +37,7 @@ Three durable takeaways to land:
 ## Run-of-show (~12 minutes)
 
 **Setup (before anyone walks in):** open the live URL, run one Swarm House
-test, confirm the Boss panel badge, then Reset. See the checklist at the end.
+test, confirm the Director panel badge, then Reset. See the checklist at the end.
 
 ### Mode 1 — Manual Game (~1 min) · `/manual`
 
@@ -72,29 +72,25 @@ test, confirm the Boss panel badge, then Reset. See the checklist at the end.
 
 ### Mode 6 — Swarm House (~4 min) · `/swarm` — the finale
 
-1. Point out the map: Boss office, three Manager rooms, six Agents, and the
-   **Human exit** marker.
-2. Click **Submit**. Pause on *"Boss is deciding…"* — *"This is the planning
-   boundary: a bounded model call or the same-contract fallback allocates the
-   work across three Managers."*
-3. Open the **Boss decision** dropdown and read one rationale aloud. Watch the
-   badge: `real AI decision` (or `fallback decision` if offline — see Q&A).
-4. **(Optional but powerful)** While a Manager zone still shows **Working**,
-   keep **Presenter mode** enabled, turn on **Show Jam controls**, hit that
-   zone's enabled **Jam** button, and walk the escalation: Agent → Manager →
-   Boss → red **Needs human input** banner. *"This is the feature I most want
-   you to remember. A good autonomous system knows when to stop and ask a
-   person."* Click **Resolve** so work resumes. For the formal jam rehearsal,
-   start from a fresh `/swarm` page and follow the complete flow owned by
-   `S-005/TK-005`.
-5. When the queues drain, Presenter Mode pauses at the **Live work checkpoint**
-   instead of racing to the report. Pick **Plate** from the palette and click
-   around the house a few times. *"Work never stops arriving. Watch the Kitchen
-   Manager absorb each one into a live agent's queue — no restart, no
-   re-planning ceremony."* The checkpoint returns after that work drains.
-6. At the safe checkpoint, click **Finish rehearsal**. Read the **final
-   report** — it's assembled from the work that actually happened, including
-   the plates you added.
+1. Show **Who owns the work?** You are the Executive. The house Director
+   coordinates across rooms. Each room Dispatcher briefs and checks two
+   Implementors. In the GPT_OS metaphor, the house is the workspace and a
+   room is a project. Its Workbench is the brief, queue and checks the
+   crew works from. The demo illustrates the roles; it does not run GPT_OS.
+2. Click **Submit** to authorize “Clean the house.” Open **Director decision**
+   and read one rationale. The role card follows the handoff while the
+   `real AI decision` or `fallback decision` badge shows where the plan came from.
+3. Watch Implementors move the items. They report back to their Dispatcher,
+   and each Dispatcher reports a cleared queue to the Director. The
+   Dispatchers orchestrate; the workers move the objects.
+4. While a room is **Working**, enable **Show Jam controls** and click **Jam**.
+   Follow Implementor → Dispatcher → Director → Executive. Click **Resolve**
+   to let the room resume. Resolving the blocker does not accept the cleanup.
+5. At the **Live-work checkpoint**, pick **Plate** and click the house, or use **Drop selected item in living room**. The
+   Dispatcher takes the additional task without restarting the objective.
+6. Click **Finish rehearsal** at the next checkpoint. Read what was cleared,
+   what you added, and whether the house needed your help. The Director
+   presents that report; only **Accept as Executive** records your acceptance.
 
 **Close:** *"A chat window answers. An agent finishes. And a well-built swarm
 knows when to hand the problem back to a human. The question for us isn't
@@ -104,7 +100,7 @@ belongs on."*
 ## Executive Q&A — likely questions, honest answers
 
 **"How much does a run cost?"**
-About four small model calls per swarm run (1 Boss + 3 Managers), each capped
+About four small model calls per swarm run (1 Director + 3 Dispatchers), each capped
 by a timeout (8–12s) and a small token budget, on a mini-tier model. The
 other five modes make zero model calls. Cost per full presentation is well
 under a cent.

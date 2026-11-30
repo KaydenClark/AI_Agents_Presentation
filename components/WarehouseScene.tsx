@@ -27,14 +27,8 @@ import {
   type WorkCategory,
 } from "@/lib/warehouseRules";
 
-type Phase =
-  | "idle"
-  | "deciding"
-  | "dispatched"
-  | "working"
-  | "checkpoint"
-  | "summarizing"
-  | "done";
+import { swarmHandoff, swarmRoles, type SwarmPhase as Phase } from "@/lib/swarmOrchestration";
+
 type AgentState = "idle" | "walking" | "working" | "done";
 
 type Waypoint = { x: number; y: number; label: string };
@@ -295,19 +289,19 @@ const ROOMS: Record<string, RoomDef> = {
 const MANAGERS: ManagerPlan[] = [
   {
     id: "KITCHEN",
-    name: "Kitchen Manager",
+    name: "Kitchen Dispatcher",
     specialty: "dishes, food mess, recycling, and landfill sorting",
     agentCount: 2,
   },
   {
     id: "LAUNDRY",
-    name: "Laundry Manager",
+    name: "Laundry Dispatcher",
     specialty: "clothes, wet towels, fabric sorting, and laundry-room trash",
     agentCount: 2,
   },
   {
     id: "OFFICE",
-    name: "Office Manager",
+    name: "Office Dispatcher",
     specialty: "books, papers, toys, visible clutter, and office trash",
     agentCount: 2,
   },
@@ -890,8 +884,8 @@ function buildZones(
       managerPlanSource: null,
       managerActive: false,
       agents: [
-        mkAgent(`${id}1`, `${room.name} · Agent 1`, 0, homes[0], q1),
-        mkAgent(`${id}2`, `${room.name} · Agent 2`, 1, homes[1], q2),
+        mkAgent(`${id}1`, `${room.name} · Implementor 1`, 0, homes[0], q1),
+        mkAgent(`${id}2`, `${room.name} · Implementor 2`, 1, homes[1], q2),
       ],
       report: [],
       status: "idle",
@@ -1227,8 +1221,8 @@ function localFinalReport(zones: ZoneRuntime[], scenario: Scenario): string {
   const anyHuman = zones.some((z) => z.neededHuman);
   lines.push(
     anyHuman
-      ? `Boss report: ${scenario.title} finished with human input on the stuck work.`
-      : `Boss report: ${scenario.title} finished without human input.`,
+      ? `Director report: ${scenario.title} finished with human input on the stuck work.`
+      : `Director report: ${scenario.title} finished without human input.`,
   );
   return lines.join("\n");
 }
@@ -1250,21 +1244,21 @@ function presenterCue({
   if (humanNeeded) return "This is the human exit point.";
   if (phase === "idle") return "One instruction enters the system. Click Submit.";
   if (hasBossDecision && (phase === "deciding" || phase === "dispatched")) {
-    return "Boss chose Managers. Open decision is ready to read.";
+    return "Director assigned the rooms. Open the decision to see why.";
   }
-  if (phase === "deciding") return "Boss is choosing the Managers.";
+  if (phase === "deciding") return "Director is turning your goal into room assignments.";
   if (phase === "dispatched") {
-    return "Boss chose Managers. Open decision is ready to read.";
+    return "Director assigned the rooms. Open the decision to see why.";
   }
   if (phase === "working") {
     return hasLiveDrop
       ? "New work entered without resetting the run."
-      : "Managers split queues; now drop a new item.";
+      : "Dispatchers split the queues. Try dropping a new item.";
   }
   if (phase === "checkpoint") {
     return "Live-work checkpoint: add another item or finish the rehearsal.";
   }
-  if (phase === "summarizing") return "Boss is gathering the room reports.";
+  if (phase === "summarizing") return "Director is reviewing the room reports.";
   return "Read the report: completed work, added work, human help.";
 }
 
@@ -1312,6 +1306,7 @@ export default function WarehouseScene() {
   const [bossNote, setBossNote] = useState<string | null>(null);
   const [decompSource, setDecompSource] = useState<"ai" | "fallback" | null>(null);
   const [finalReport, setFinalReport] = useState<string | null>(null);
+  const [executiveAccepted, setExecutiveAccepted] = useState(false);
   const [humanNeeded, setHumanNeeded] = useState<{
     zoneId: string;
     message: string;
@@ -1404,7 +1399,7 @@ export default function WarehouseScene() {
     const engine = engineRef.current;
     if (!engine) return;
     const actors: Parameters<SpriteEngine["setActors"]>[0] = [
-      { id: BOSS_ID, x: 50, y: 10, label: "Boss", state: "sitting" },
+      { id: BOSS_ID, x: 50, y: 10, label: "Director", state: "sitting" },
     ];
     for (const zone of zonesRef.current) {
       const mgr = ROOMS[zone.id].manager!;
@@ -1412,7 +1407,7 @@ export default function WarehouseScene() {
         id: mgrId(zone.id),
         x: mgr.x,
         y: mgr.y,
-        label: "Manager",
+        label: "Dispatcher",
         state: "idle",
       });
       for (const agent of zone.agents) {
@@ -1551,13 +1546,13 @@ export default function WarehouseScene() {
           // A tangled load at pickup: escalate to the Manager, who resolves it.
           if (i === j.pickupIndex && j.jammed) {
             addLine(zoneId, {
-              text: `${agent.name} hit a tangled ${name} → escalated to Manager.`,
+              text: `${agent.name} hit a tangled ${name} → escalated to Dispatcher.`,
               tone: "escalation",
             });
             commit();
             await sleep(CHORE_PAUSE);
             addLine(zoneId, {
-              text: `Manager sorted out the tangle on its own.`,
+              text: `Dispatcher sorted out the tangle.`,
               tone: "escalation",
               reviewed: true,
             });
@@ -1595,7 +1590,7 @@ export default function WarehouseScene() {
         agent.cleared += 1;
         zone.itemsCleared += 1;
         addLine(zoneId, {
-          text: `${agent.name} took a ${name} to ${dest} → Manager reviewed.`,
+          text: `${agent.name} took a ${name} to ${dest} → submitted to Dispatcher for review.`,
           reviewed: true,
         });
 
@@ -1616,7 +1611,7 @@ export default function WarehouseScene() {
               agent.queue.push(moved);
               agent.total += 1;
               addLine(zoneId, {
-                text: `Manager reassigned 1 item to ${agent.name}.`,
+                text: `Dispatcher reassigned 1 item to ${agent.name}.`,
                 tone: "escalation",
                 reviewed: true,
               });
@@ -1669,7 +1664,7 @@ export default function WarehouseScene() {
         }
 
         addLine(zoneId, {
-          text: `All done. Manager delivered the ${zone.name} report to the Boss.`,
+          text: `Dispatcher verified the queue is clear and sent the ${zone.name} report to the Director.`,
           tone: "success",
           reviewed: true,
         });
@@ -1702,7 +1697,7 @@ export default function WarehouseScene() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             managerId: zone.id,
-            managerName: `${zone.name} Manager`,
+            managerName: `${zone.name} Dispatcher`,
             instruction: zone.instruction ?? "Clean the house",
             jobs,
             agents,
@@ -1727,7 +1722,7 @@ export default function WarehouseScene() {
 
       applyManagerQueuePlan(zone, plan);
       addLine(zone.id, {
-        text: `Manager assigned ${jobs.length} item${
+        text: `Dispatcher assigned ${jobs.length} item${
           jobs.length === 1 ? "" : "s"
         } across two Agents. ${plan.rationale}`,
         reviewed: true,
@@ -1738,10 +1733,10 @@ export default function WarehouseScene() {
 
   const finishRehearsal = useCallback(async () => {
     setPhase("summarizing");
-    setBossNote("Every room reported in. Boss is assembling the final report...");
+    setBossNote("Every Dispatcher reported in. The Director is assembling the result...");
     await sleep(500);
     setFinalReport(localFinalReport(zonesRef.current, scenarioRef.current));
-    setBossNote("Done.");
+    setBossNote("Report presented. The Executive decides whether to accept it.");
     setPhase("done");
     runningRef.current = false;
   }, []);
@@ -1827,7 +1822,7 @@ export default function WarehouseScene() {
       agent.queue.push(job);
       agent.total += 1;
       addLine(zone.id, {
-        text: `Player dropped a ${item.label.toLowerCase()}; Manager added it to ${agent.name}.`,
+        text: `Player dropped a ${item.label.toLowerCase()}; Dispatcher added it to ${agent.name}.`,
         reviewed: true,
       });
       commit();
@@ -1837,7 +1832,7 @@ export default function WarehouseScene() {
       if (!wasRunning) {
         runningRef.current = true;
         setPhase("working");
-        setBossNote("Player added new work. The responsible Manager is dispatching an Agent.");
+        setBossNote("Player added new work. The room Dispatcher is assigning an Implementor.");
       }
 
       if (!activeZonesRef.current.has(zone.id)) {
@@ -1865,20 +1860,21 @@ export default function WarehouseScene() {
     commit();
     resyncEngine();
     setFinalReport(null);
+    setExecutiveAccepted(false);
     setHumanNeeded(null);
     setDecompSource(null);
     setThinkingStep("Scanning the mess...");
     setArmedItemId(null);
-    setDropHint("Boss is deciding first. Items unlock when Agents start working.");
+    setDropHint("The Director is scoping the work. Items unlock when Implementors start.");
     setLiveDropSeen(false);
 
     setPhase("deciding");
-    setBossNote("Boss is deciding how to split the work...");
+    setBossNote("Director is deciding how to split the work...");
     const decideStart = Date.now();
     const thoughts = [
       "Scanning the mess...",
       "Grouping dishes, laundry, books, and trash...",
-      "Balancing work across 3 Managers...",
+      "Scoping work across 3 room Dispatchers...",
       "Checking escalation risks...",
     ];
     let thoughtIndex = 0;
@@ -1932,7 +1928,7 @@ export default function WarehouseScene() {
     const decideElapsed = Date.now() - decideStart;
     if (decideElapsed < 1800) await sleep(1800 - decideElapsed);
 
-    setBossNote("Boss dispatched a plan to each room's Manager.");
+    setBossNote("Director assigned a plan to each room Dispatcher.");
     setPhase("dispatched");
     commit();
     await sleep(900);
@@ -1961,6 +1957,7 @@ export default function WarehouseScene() {
     setPhase("idle");
     setBossNote(null);
     setFinalReport(null);
+    setExecutiveAccepted(false);
     setHumanNeeded(null);
     setDecompSource(null);
     setThinkingStep(null);
@@ -1989,25 +1986,25 @@ export default function WarehouseScene() {
   const triggerJam = useCallback(
     (zoneId: string) => {
       const zone = getZone(zoneId);
-      if (zone.status !== "working" || zone.escalationPaused) return;
+      if (zone.status !== "working" || zonesRef.current.some((room) => room.escalationPaused)) return;
       zone.escalationPaused = true;
       zone.neededHuman = true;
       addLine(zoneId, {
-        text: `Agent hit a stuck item → escalated to Manager.`,
+        text: `Agent hit a stuck item → escalated to Dispatcher.`,
         tone: "escalation",
       });
       addLine(zoneId, {
-        text: `Manager couldn't resolve it → escalated to Boss.`,
+        text: `Dispatcher could not resolve it → escalated to Director.`,
         tone: "escalation",
       });
       addLine(zoneId, {
-        text: `Boss couldn't resolve it → asking a human.`,
+        text: `Director cannot change the objective → escalated to the Executive.`,
         tone: "escalation",
       });
       commit();
       setHumanNeeded({
         zoneId,
-        message: `${zone.name}: a stuck item reached the Boss and needs a person to step in.`,
+        message: `${zone.name}: a stuck item reached you, the Executive. It needs your decision.`,
       });
     },
     [commit, addLine, getZone],
@@ -2018,7 +2015,7 @@ export default function WarehouseScene() {
     const zone = getZone(humanNeeded.zoneId);
     zone.escalationPaused = false;
     addLine(humanNeeded.zoneId, {
-      text: `Human resolved the escalation. Work resumes.`,
+      text: `Executive resolved the escalation. The Dispatcher can resume work.`,
       tone: "success",
       reviewed: true,
     });
@@ -2041,6 +2038,13 @@ export default function WarehouseScene() {
     humanNeeded,
     hasLiveDrop: liveDropSeen || zones.some((zone) => zone.playerAdded > 0),
     hasBossDecision: zones.some((zone) => zone.assignment),
+  });
+
+  const handoff = swarmHandoff(phase, {
+    reported: zones.filter((zone) => zone.status === "delivered").length,
+    cleared: zones.reduce((count, zone) => count + zone.itemsCleared, 0),
+    blocked: Boolean(humanNeeded),
+    accepted: executiveAccepted,
   });
 
   return (
@@ -2073,7 +2077,7 @@ export default function WarehouseScene() {
       >
         <div className="min-w-[220px] flex-1 rounded-lg border border-[#474747] bg-[#0A0A0A] px-3 py-2">
           <p className="text-[11px] font-bold uppercase tracking-wide text-zinc-500">
-            Fixed human instruction
+            Your instruction as Executive
           </p>
           <p className="text-sm font-semibold text-[#F7F7F7]">Clean the house</p>
         </div>
@@ -2140,6 +2144,22 @@ export default function WarehouseScene() {
         ) : null}
       </form>
 
+      <section aria-labelledby="swarm-handoff" className="rounded-lg border border-[#474747] bg-[#191919] p-3">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 id="swarm-handoff" className="text-sm font-bold">Who owns the work?</h2>
+          <p className="text-xs text-zinc-300">Goals go down. Results and blockers come back up.</p>
+        </div>
+        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {swarmRoles.map((role, index) => (
+            <li key={role.name} className="rounded-md border border-[#474747] bg-[#0A0A0A] px-3 py-2">
+              <p className="text-sm font-bold text-[#F7F7F7]">{role.name} <span className="font-normal text-zinc-400">· {role.alias}</span></p>
+              <p className="mt-1 text-xs text-zinc-300">{role.owns}</p>
+              <p className="mt-2 text-xs font-semibold text-[#7de7df]" data-handoff={role.name}>{handoff[index]}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {presenterMode ? (
         <div className="rounded-lg border border-[#1ABCBD]/50 bg-[#1ABCBD]/10 p-3 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wide text-[#1ABCBD]">
@@ -2156,7 +2176,7 @@ export default function WarehouseScene() {
         <div className="flex items-center gap-3">
           <BossIcon className="h-8 w-8 shrink-0 text-[#3A7CA5]" />
           <div>
-            <p className="text-sm font-bold text-[#F7F7F7]">Boss</p>
+            <p className="text-sm font-bold text-[#F7F7F7]">Director</p>
             <p className="text-sm text-zinc-300">
               {bossNote ?? "Waiting for an instruction from the human."}
               {phase === "deciding" ? (
@@ -2195,7 +2215,7 @@ export default function WarehouseScene() {
             className="mt-3 rounded-lg border border-[#474747] bg-[#0A0A0A] p-3"
           >
             <summary className="cursor-pointer text-sm font-bold text-zinc-200">
-              Boss decision: why each Manager got this work
+              Director decision: why each Dispatcher got this work
             </summary>
             <div className="mt-3 grid gap-2 md:grid-cols-3">
               {zones.map((zone) =>
@@ -2234,6 +2254,17 @@ export default function WarehouseScene() {
             <pre className="whitespace-pre-wrap font-sans text-sm text-[#d5f4d8]">
               {finalReport}
             </pre>
+            {executiveAccepted ? (
+              <p role="status" className="mt-3 text-sm font-semibold text-[#95df9d]">You accepted the cleanup.</p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setExecutiveAccepted(true)}
+                className="mt-3 rounded-md border border-[#95df9d]/60 px-3 py-2 text-sm font-semibold text-[#d5f4d8] hover:bg-[#4DAA57]/20"
+              >
+                Accept as Executive
+              </button>
+            )}
           </div>
         ) : null}
       </div>
@@ -2263,7 +2294,7 @@ export default function WarehouseScene() {
                 <ManagerIcon className="h-6 w-6 shrink-0 text-[#E0BD3E]" />
                 <div>
                   <p className="text-sm font-bold text-[#F7F7F7]">
-                    {zone.name} · Manager
+                    {zone.name} · Dispatcher
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge zone={zone} />
@@ -2276,8 +2307,8 @@ export default function WarehouseScene() {
                         }`}
                       >
                         {zone.managerPlanSource === "ai"
-                          ? "Manager AI"
-                          : "Manager fallback"}
+                          ? "Dispatcher AI"
+                          : "Dispatcher fallback"}
                       </span>
                     ) : null}
                     {zone.playerAdded > 0 ? (
@@ -2293,7 +2324,7 @@ export default function WarehouseScene() {
                 <button
                   type="button"
                   onClick={() => triggerJam(zone.id)}
-                  disabled={zone.status !== "working" || zone.escalationPaused}
+                  disabled={zone.status !== "working" || Boolean(humanNeeded)}
                   className="inline-flex items-center gap-1 rounded-md border border-[#DE2B31]/60 bg-[#DE2B31]/15 px-2 py-1 text-[11px] font-semibold text-[#ffb4b6] transition enabled:hover:bg-[#DE2B31]/25 disabled:opacity-40"
                   title="Force a stuck-item escalation for this room"
                 >
@@ -2317,7 +2348,7 @@ export default function WarehouseScene() {
                 <span className="animate-fade-in">{zone.instruction}</span>
               ) : (
                 <span className="italic text-zinc-500">
-                  Awaiting instruction from the Boss…
+                  Awaiting the Director’s room plan…
                 </span>
               )}
             </div>
@@ -2334,7 +2365,7 @@ export default function WarehouseScene() {
                   Detailed activity log
                 </summary>
                 <ReportPanel
-                  title="Manager review log"
+                  title="Dispatcher review log"
                   lines={zone.report}
                   emptyHint="No activity yet."
                   className="mt-2 h-36"
@@ -2342,7 +2373,7 @@ export default function WarehouseScene() {
               </details>
             ) : (
               <ReportPanel
-                title="Manager review log"
+                title="Dispatcher review log"
                 lines={zone.report}
                 emptyHint="No activity yet."
                 className="h-36"
@@ -2492,6 +2523,7 @@ function HouseMap({
   onDropItem: (itemId: PaletteItemId, x: number, y: number) => void;
 }) {
   const hasStarted = phase !== "idle";
+  const livingRoom = ROOMS.LIVING.rect;
   const [hoverPoint, setHoverPoint] = useState<{ x: number; y: number } | null>(null);
 
   const pointerPoint = (event: {
@@ -2510,7 +2542,16 @@ function HouseMap({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
         <span>Top-down house view</span>
-        <span>Report paths: Agent -&gt; Manager -&gt; Boss -&gt; Human</span>
+        <span>Report paths: Implementor → Dispatcher → Director → Executive</span>
+        {armedItem ? (
+          <button
+            type="button"
+            onClick={() => onDropItem(armedItem.id, livingRoom.x + livingRoom.w / 2, livingRoom.y + livingRoom.h / 2)}
+            className="rounded border border-[#3A7CA5]/60 px-2 py-1 text-[#b6e2f6] hover:bg-[#3A7CA5]/25 focus-visible:ring-2 focus-visible:ring-[#1ABCBD]"
+          >
+            Drop selected item in living room
+          </button>
+        ) : null}
       </div>
       <div
         aria-label="Top-down swarm facility"
@@ -2566,7 +2607,7 @@ function HouseMap({
           className="absolute left-1/2 top-[5%] z-30 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
           aria-hidden
         >
-          Boss office
+          Director office
         </div>
         <Marker x={62} y={9} tone="rose" label="Human exit" active={!!humanNeeded} />
 

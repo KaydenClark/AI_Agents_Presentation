@@ -97,8 +97,9 @@ agents. Preserve the six-mode ladder:
 3. `/tool-use` - one external action per submit.
 4. `/agent` - one self-terminating loop.
 5. `/team` - one Manager splits work across two Agents.
-6. `/swarm` - Boss, Managers, and Agents plan, execute, report, escalate, and
-   absorb live new work.
+6. `/swarm` - the human Executive authorizes and accepts; the Director scopes and reviews
+   room reports; Dispatchers assign and verify; Implementors execute. Preserve
+   live work and escalation to the Executive.
 
 Cross-cutting rules:
 

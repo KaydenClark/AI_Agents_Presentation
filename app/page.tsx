@@ -54,7 +54,7 @@ const gameModes = [
     title: "Swarm House",
     icon: BossIcon,
     color: "text-[#3A7CA5]",
-    text: "A Boss, three Managers, and six Agents plan, execute, report, and absorb live new work.",
+    text: "You set the goal. A Director scopes it, room Dispatchers coordinate it, and Implementors do the work.",
   },
 ];
 

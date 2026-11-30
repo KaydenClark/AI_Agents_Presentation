@@ -16,8 +16,8 @@ spawning).
 can't answer that question — so this project answers it as a game. You give one
 instruction, then watch the AI take the controls: first a chat window that can
 only talk, then a single agent that finishes the job on its own, and finally a
-full swarm — one AI Boss, three Managers, six Agents — that plans, delegates,
-executes, self-corrects, and escalates to a human only when it's truly stuck.
+full swarm. You set direction as Executive; a Director scopes the work, three
+Dispatchers organize the rooms, and six Implementors do the work and report back.
 
 Built to be presented live to a non-technical audience: every AI decision is
 visible on screen, every run completes even if the network dies, and each
@@ -59,7 +59,7 @@ packets for a short multi-agent run; they do not replace the root Taskboard.
 
 | Swarm House — the centerpiece |
 | --- |
-| ![Swarm House mode showing the Boss office, Manager rooms, item palette, and top-down facility map](public/readme/swarm.jpg) |
+| ![Historical Swarm House screenshot showing the house layout and item palette](public/readme/swarm.jpg) |
 
 ## The six-mode ladder
 
@@ -73,13 +73,13 @@ Each mode adds exactly one capability, so the audience feels the jump from
 | 3 | Tool Use | `/tool-use` | The chat gets tools, but one Submit still means one action. Help, not autonomy. |
 | 4 | Single Agent | `/agent` | One goal drives a loop: pick task → act → check → repeat → **stop itself**. |
 | 5 | Small Team | `/team` | A Manager splits one goal across two Agents — delegation and parallelism. |
-| 6 | Swarm House | `/swarm` | A Boss uses a bounded AI or deterministic fallback decision to allocate work across Managers; the swarm absorbs live work, pauses at a presenter checkpoint, and creates its final report only when you finish the rehearsal. |
+| 6 | Swarm House | `/swarm` | The human Executive sets the goal and accepts the result. A Director assigns room plans, Dispatchers assign and check work, and Implementors execute. The rehearsal can absorb new work or escalate a jam before presenting its report. |
 
 ## Architecture: "AI plans, engine executes"
 
 The design principle that makes this demo-safe: **the AI makes decisions; a
 deterministic engine carries them out.** Model calls are bounded (~1 Boss + 3
-Manager calls per swarm run), latency stays predictable, and a live audience
+Manager calls per swarm run, shown as one Director and three Dispatchers), latency stays predictable, and a live audience
 never watches a spinner.
 
 ```mermaid
@@ -124,10 +124,10 @@ they reach the client.
   markdown fences), normalize the plan against game rules, and always have a
   deterministic fallback. `OPENAI_API_KEY` is read inside the API route only.
 - **Live adaptation**: while the swarm runs, the player drops new items
-  anywhere in the house; the responsible Manager routes each one to its
+  anywhere in the house; the responsible Dispatcher routes each one to its
   least-loaded Agent and the final report accounts for player-added work.
 - **Human-in-the-loop escalation**: a presenter can jam any zone and walk the
-  chain — Agent → Manager → Boss → "Needs human input" banner — the real exit
+  chain — Implementor → Dispatcher → Director → Executive ("Needs human input") — the real exit
   point of an autonomous system.
 - **Real verification pyramid**: unit tests on the shared planning rules, API
   contract probes (including malformed-JSON rejection), and a 69-check
@@ -147,7 +147,7 @@ npm run dev                  # http://localhost:3000
 ```
 
 Without a key the app runs entirely on the deterministic fallbacks — every mode
-still completes. With a key, the Swarm House Boss and Managers plan with the
+still completes. With a key, the Swarm House Director and Dispatchers plan with the
 live model.
 
 `.env.local` variables:
@@ -229,5 +229,5 @@ tests/                         Unit tests + 69-check Playwright E2E suite
 ## Constraints / non-goals
 
 - No database, no auth, no multiplayer — each tab is an independent session.
-- Fixed hierarchy (1 Boss, 3 Managers, 6 Agents) and bounded AI calls per run.
+- Swarm House shows one human Executive, one Director, three Dispatchers and six Implementors. The existing BOSS and manager route names are retained; the AI-call budget does not change.
 - Primary target is laptop + projector; mobile is usable but not the focus.

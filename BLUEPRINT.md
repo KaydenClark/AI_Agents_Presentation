@@ -79,7 +79,7 @@ Rules that span multiple capabilities:
 | `/tool-use` | Tools enable one external action per submit. | `components/RoomScene.tsx` |
 | `/agent` | One goal drives a self-terminating loop. | `components/RoomScene.tsx` |
 | `/team` | One Manager splits work across two Agents. | `components/SmallTeamScene.tsx` |
-| `/swarm` | Boss, Managers, and Agents execute and adapt. | `components/WarehouseScene.tsx` |
+| `/swarm` | Executive sets intent and accepts; Director scopes and reviews room reports; Dispatchers assign and check; Implementors execute. | `components/WarehouseScene.tsx` |
 
 ## Non-Goals
 

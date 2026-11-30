@@ -884,8 +884,8 @@ function buildZones(
       managerPlanSource: null,
       managerActive: false,
       agents: [
-        mkAgent(`${id}1`, `${room.name} · Agent 1`, 0, homes[0], q1),
-        mkAgent(`${id}2`, `${room.name} · Agent 2`, 1, homes[1], q2),
+        mkAgent(`${id}1`, `${room.name} · Implementor 1`, 0, homes[0], q1),
+        mkAgent(`${id}2`, `${room.name} · Implementor 2`, 1, homes[1], q2),
       ],
       report: [],
       status: "idle",
@@ -1798,7 +1798,6 @@ export default function WarehouseScene() {
       scenarioRef.current = nextScenario;
       setScenario(nextScenario);
       setFinalReport(null);
-    setExecutiveAccepted(false);
       setLiveDropSeen(true);
       setDropHint(`${item.label} dropped. Click again to drop another ${item.label.toLowerCase()}, or pick a different item.`);
 
@@ -2524,6 +2523,7 @@ function HouseMap({
   onDropItem: (itemId: PaletteItemId, x: number, y: number) => void;
 }) {
   const hasStarted = phase !== "idle";
+  const livingRoom = ROOMS.LIVING.rect;
   const [hoverPoint, setHoverPoint] = useState<{ x: number; y: number } | null>(null);
 
   const pointerPoint = (event: {
@@ -2543,6 +2543,15 @@ function HouseMap({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
         <span>Top-down house view</span>
         <span>Report paths: Implementor → Dispatcher → Director → Executive</span>
+        {armedItem ? (
+          <button
+            type="button"
+            onClick={() => onDropItem(armedItem.id, livingRoom.x + livingRoom.w / 2, livingRoom.y + livingRoom.h / 2)}
+            className="rounded border border-[#3A7CA5]/60 px-2 py-1 text-[#b6e2f6] hover:bg-[#3A7CA5]/25 focus-visible:ring-2 focus-visible:ring-[#1ABCBD]"
+          >
+            Drop selected item in living room
+          </button>
+        ) : null}
       </div>
       <div
         aria-label="Top-down swarm facility"

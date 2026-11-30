@@ -86,7 +86,7 @@ test, confirm the Director panel badge, then Reset. See the checklist at the end
 4. While a room is **Working**, enable **Show Jam controls** and click **Jam**.
    Follow Implementor → Dispatcher → Director → Executive. Click **Resolve**
    to let the room resume. Resolving the blocker does not accept the cleanup.
-5. At the **Live-work checkpoint**, pick **Plate** and click the house. The
+5. At the **Live-work checkpoint**, pick **Plate** and click the house, or use **Drop selected item in living room**. The
    Dispatcher takes the additional task without restarting the objective.
 6. Click **Finish rehearsal** at the next checkpoint. Read what was cleared,
    what you added, and whether the house needed your help. The Director

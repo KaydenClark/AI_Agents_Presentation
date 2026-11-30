@@ -59,11 +59,9 @@ try {
 
     const finish = page.getByRole("button", { name: "Finish rehearsal" });
     await finish.waitFor({ timeout: 60000 });
-    await page.getByRole("button", { name: /Plate/i }).click();
-    const map = page.getByLabel("Top-down swarm facility", { exact: true });
-    const box = await map.boundingBox();
-    assert.ok(box);
-    await map.click({ position: { x: box.width * .33, y: box.height * .50 } });
+    await page.getByRole("button", { name: /Plate/i }).press("Enter");
+    const keyboardDrop = page.getByRole("button", { name: "Drop selected item in living room" });
+    await keyboardDrop.press("Enter");
     await page.getByText("New work entered without resetting the run.").waitFor();
     await finish.click({ timeout: 60000 });
     await page.getByRole("button", { name: "Accept as Executive" }).waitFor();
@@ -76,7 +74,7 @@ try {
     if (evidence && label === "laptop") {
       await report.locator("..").screenshot({ path: join(evidence, "swarm-laptop-report.png") });
     }
-    await page.getByRole("button", { name: "Accept as Executive" }).click();
+    await page.getByRole("button", { name: "Accept as Executive" }).press("Enter");
     assert.equal(await role("Executive").innerText(), "Result accepted by you");
     assert.equal(await report.innerText(), copy);
     assert.deepEqual(errors, []);

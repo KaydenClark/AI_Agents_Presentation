@@ -16,7 +16,7 @@ its linked spec. Commands live in `RUNBOOK.md`.
 <!-- hot-specs:start -->
 | Spec | Current slice | Owner | Blocker | Latest meaningful event | Next gate |
 |---|---|---|---|---|---|
-| [S-005](specs/S-005-presentation-show-readiness/SPEC.md) | TK-004: Remove or reshape game interactions that do not strengthen the six-mode teaching story; complete the laptop/projector usability pass (ready) | Vespar | TK-003 | TK-003 closed with proof. | Complete TK-004. |
+| [S-005](specs/S-005-presentation-show-readiness/SPEC.md) | Acceptance / owner gate | Vespar | none | TK-005 closed with proof. | Owner review of the tested Swarm delivery candidate; production release remains separate. |
 <!-- hot-specs:end -->
 
 Completed specs disappear from this projection immediately. Their requirements,

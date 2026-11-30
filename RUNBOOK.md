@@ -323,7 +323,7 @@ Top-down redesign checks:
 - `/team` shows a two-room house with one messy room on the left, one work room on the right, split queues, room-to-room movement, and a final team report.
 - `/swarm` reads as one facility: Director office, Dispatcher rooms, Implementor work zones, paths, reports, and escalation markers are visible.
 - `/swarm` Presenter Mode shows a concise cue at each phase: first instruction, Director decision, Dispatcher split/live drop, Executive escalation, and final report.
-- `/swarm` shows the item palette as dormant before Submit; after Implementors are working, selecting a palette item and clicking anywhere in the house drops repeated items, routes them to the responsible Dispatcher, and includes them in the final report.
+- `/swarm` shows the item palette as dormant before Submit; after Implementors are working, selecting a palette item and clicking anywhere in the house drops repeated items, routes them to the responsible Dispatcher, and includes them in the final report. Keyboard users can activate a palette button and use **Drop selected item in living room**.
 - `/swarm` enables **Jam** only for zones that are actively working; trigger and
   resolve the human-exit demonstration before the run reaches the checkpoint.
 - `/swarm` holds at the Presenter Mode live-work checkpoint after queues drain;

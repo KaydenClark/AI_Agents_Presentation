@@ -17,8 +17,9 @@ playable, while deterministic fallbacks keep a live walkthrough reliable.
 Purpose (Kayden, 2026-11-30): show that a website is now as easy to have made
 as a slide deck; send it to coworkers before a meeting so each can play it
 alone and learn like a game; and show what agents can do now and what the
-systems around them make possible. The game stacks agents as the cleanup grows
-from a room to a house, a warehouse and an office
+systems around them make possible. The player is the Executive and stacks
+agents as the job grows: a Worker cleans a room, a Manager runs the house, and
+Directors run the floors of an office
 ([S-009](specs/S-009-stack-the-agents/SPEC.md)).
 
 Core promise:
@@ -117,7 +118,7 @@ remain only in the owning stable specs below.
 | [S-006 - Six-Mode Teaching Ladder](specs/S-006-six-mode-teaching-ladder/SPEC.md) | Preserve the complete manual-to-swarm teaching ladder as one playable, progressively more autonomous experience. | complete |
 | [S-007 - Resilient Planning And Honest Fallback](specs/S-007-resilient-planning-and-fallback/SPEC.md) | Keep bounded AI planning, deterministic execution, honest fallback, provenance, and browser-local privacy as one reliable demo capability. | complete |
 | [S-008 - Publication And Release Proof](specs/S-008-publication-and-release-proof/SPEC.md) | Publish only an approved show-ready commit and preserve reproducible preview, route, visual, privacy, version, and production proof. | planned |
-| [S-009 - Stack The Agents](specs/S-009-stack-the-agents/SPEC.md) | Let coworkers play the game alone before the meeting and watch agents stack as the cleanup grows from a room to a house, a warehouse and an office. | planned |
+| [S-009 - Stack The Agents](specs/S-009-stack-the-agents/SPEC.md) | Let coworkers play the game alone before the meeting and stack agents themselves, from one Worker cleaning a room to Directors running the floors of an office the player runs as Executive. | planned |
 <!-- spec-catalog:end -->
 
 ## Cross-Cutting Health

@@ -10,8 +10,8 @@
 **Updated:** 2026-11-30
 **Catalog description:** Let coworkers play the game alone before the meeting and stack agents themselves, from one Worker cleaning a room to Directors running the floors of an office the player runs as Executive.
 **Blockers:** S-005 delivery of the Swarm House engine work (PR #10, open with serious review findings)
-**Latest event:** Kayden answered OD-1 to OD-3: six renamed modes ending in Run the Office, the Worker, Manager, Director, Executive roles, and the player as Executive.
-**Next gate:** `to-tickets` writes the build slices.
+**Latest event:** Kayden approved the to-tickets breakdown TK-002 to TK-012, published as GPT_OS #441 with sub-issues #442 to #452 on Main Board.
+**Next gate:** Claim TK-002; TK-003 and TK-008 wait on PR #10.
 
 ## Owner Statements
 
@@ -236,8 +236,40 @@ Mode stays available for the meeting itself.
 | Ticket | Slice | Status | Blockers | Proof |
 |---|---|---|---|---|
 | TK-001 | Record Kayden's answers to OD-1 to OD-3 | done | none | Owner Statements and Owner Answers sections, 2026-11-30; doctor passed |
+| TK-002 | One ladder definition drives the home page and six mode pages | ready | none | pending; GPT_OS #442 |
+| TK-003 | Worker, Manager, Director and Executive are the only role words | blocked | PR #10 | pending; GPT_OS #443 |
+| TK-004 | The game teaches itself without a presenter | ready | TK-002 | pending; GPT_OS #444 |
+| TK-005 | Clean the Room: the player places a Worker | ready | TK-002 | pending; GPT_OS #445 |
+| TK-006 | Clean the House: the player briefs a Worker in each room | ready | TK-005 | pending; GPT_OS #446 |
+| TK-007 | Clean the House: the Manager unlocks and runs the Workers | ready | TK-006 | pending; GPT_OS #447 |
+| TK-008 | Prefactor: a swarm floor is data, not code in WarehouseScene | blocked | PR #10 | pending; GPT_OS #448 |
+| TK-009 | Run the Office: the player starts the break-room floor's task | ready | TK-003, TK-008 | pending; GPT_OS #449 |
+| TK-010 | Run the Office: a mail floor, and floors run at once | ready | TK-009 | pending; GPT_OS #450 |
+| TK-011 | Run the Office: phones and computers floors | ready | TK-010 | pending; GPT_OS #451 |
+| TK-012 | Final stack recap and the solo playthrough proof | ready | TK-004, TK-007, TK-011 | pending; GPT_OS #452 |
 
-The build slices are written by `to-tickets` from the answers above.
+Kayden approved this breakdown on 2026-11-30 and asked for it on GPT_OS's
+[Main Board](https://github.com/users/KaydenClark/projects/5) for now: the Spec
+is [GPT_OS #441](https://github.com/KaydenClark/GPT_OS/issues/441) and each
+ticket is its sub-issue, with native blocking links. `PR #10` means this
+repository's PR #10 landing on `main`; edit those rows to `ready` with blocker
+`none` when it lands. Current URLs stay; only on-screen mode names change.
+
+### Ticket Close Contracts
+
+| Ticket | Done criteria | Required proof |
+|---|---|---|
+| S-009/TK-002 | One pure ladder module defines the six modes; home, page headers and previous/next links read from it; old paths still land; `AGENTS.md` and `BLUEPRINT.md` ladder lists renamed. | Ladder table unit tests plus landing, redirect and navigation browser assertions. |
+| S-009/TK-003 | Only Worker, Manager, Director and Executive appear as role words in pages, logs, API prompts, tests, `LEXICON.md` and `PRESENTATION.md`; behaviour unchanged. | Wording search result plus full verification suite. |
+| S-009/TK-004 | Each mode shows goal, controls, next step and the player's Executive role together without Presenter Mode; tab progress survives reload; home states what and how long. | Browser assertions at 1366×768 and 1920×1080, reload check, Presenter cue check. |
+| S-009/TK-005 | The player places a Worker by pointer or keyboard and it finishes the room alone. | Pointer and keyboard placement, completion and Reset browser assertions. |
+| S-009/TK-006 | The player places and briefs Workers in several house rooms, which work in parallel. | Multi-room placement and completion browser assertions. |
+| S-009/TK-007 | The Manager unlocks with its reason, splits and reviews, does no cleaning, and absorbs live work. | Unlock, split, review and live-work browser assertions on the fallback. |
+| S-009/TK-008 | The engine runs the house from one floor definition; Swarm House unchanged. | Unchanged Swarm end-to-end, pathing and rules tests plus a floor-reachability unit test. |
+| S-009/TK-009 | Run the Office's break-room floor: the player starts it, a Director delegates and reviews, a blocker climbs to the player, decide and accept are separate. | Start, escalation, decision and acceptance browser assertions within the call budget. |
+| S-009/TK-010 | A mail floor joins; two floors run at once inside the model-call budget with labelled provenance. | Parallel-floor and provenance browser assertions on the fallback. |
+| S-009/TK-011 | Phones and computers floors run from floor definitions with pipeline-made sprites; four floors can run at once. | Browser assertions, `npm run sprites`, Visual QA matrix. |
+| S-009/TK-012 | Final stack recap; screen-reader announcements; a solo six-mode playthrough passes; docs describe the new flow. | Solo Playwright playthrough at 1366×768, 1920×1080 and 390×844 with keyboard path, Visual QA matrix, full suite and doctor. |
 
 ## Acceptance Criteria
 
@@ -282,6 +314,7 @@ The build slices are written by `to-tickets` from the answers above.
 |---|---|---|---|---|---|
 | 2026-11-30 | planning | Created from Kayden's statement of purpose and his scale-ladder correction, after a critic review of PR #10 against the GPT_OS orchestration draft. | `node tools/spec-workbench.mjs doctor` after render. | Added S-009; recorded the purpose in `BLUEPRINT.md`. | OD-1 to OD-3, then tickets. |
 | 2026-11-30 | TK-001 | Recorded Kayden's answers: six renamed modes ending in Run the Office; Worker, Manager, Director, Executive; the player is the Executive; office floors each like the house swarm, with their own tasks, started by the Executive. | `node tools/spec-workbench.mjs doctor` after render. | Rewrote the Spec around the answers; updated the purpose line in `BLUEPRINT.md`. | `to-tickets` writes the build slices. |
+| 2026-11-30 | planning | Kayden approved the to-tickets breakdown and asked for it on GPT_OS's board: Spec GPT_OS #441, tickets #442 to #452 with native blocking links. | `node tools/spec-workbench.mjs render` then `doctor`. | Added TK-002 to TK-012 and their close contracts. | Build TK-002 onward; PR #10 gates TK-003 and TK-008. |
 
 ## Completion Result
 
